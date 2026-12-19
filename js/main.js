@@ -12,6 +12,7 @@ const overlay = document.querySelector('.overlay');
 if (menuBtn && overlay) {
   menuBtn.addEventListener('click', () => {
     const open = overlay.classList.toggle('open');
+    document.body.classList.toggle('menu-open', open);
     menuBtn.textContent = open ? 'Close' : 'Menu';
     menuBtn.setAttribute('aria-expanded', open);
     if (lenis) open ? lenis.stop() : lenis.start();
@@ -20,7 +21,7 @@ if (menuBtn && overlay) {
 
 // ---------- Active nav link ----------
 const here = location.pathname.split('/').pop() || 'index.html';
-document.querySelectorAll('.nav a').forEach(a => {
+document.querySelectorAll('.nav a, .overlay-link').forEach(a => {
   if (a.getAttribute('href') === here) a.classList.add('active');
 });
 
