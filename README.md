@@ -7,3 +7,5 @@ Static site skeleton (HTML, CSS, JS). Placeholder copy is Lorem ipsum.
 - Pages: Home, Work, Services, About, Contact
 
 Open `index.html` in a browser to preview. No build step.
+
+Live preview: https://brand-designer-site-u6z4.netlify.app (auto-deploys from `main`)
