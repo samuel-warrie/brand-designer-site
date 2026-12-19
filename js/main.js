@@ -1,37 +1,82 @@
-// Mobile menu
-const btn = document.querySelector('.menu-btn');
-const nav = document.querySelector('.nav');
-if (btn && nav) {
-  btn.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    btn.setAttribute('aria-expanded', open);
-    btn.textContent = open ? 'Close' : 'Menu';
+// ---------- Smooth scroll (Lenis) ----------
+let lenis;
+if (window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  lenis = new Lenis({ duration: 1.2, smoothWheel: true });
+  const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}
+
+// ---------- Mobile menu ----------
+const menuBtn = document.querySelector('.menu-btn');
+const overlay = document.querySelector('.overlay');
+if (menuBtn && overlay) {
+  menuBtn.addEventListener('click', () => {
+    const open = overlay.classList.toggle('open');
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+    menuBtn.setAttribute('aria-expanded', open);
+    if (lenis) open ? lenis.stop() : lenis.start();
   });
 }
 
-// Highlight current page in nav
+// ---------- Active nav link ----------
 const here = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a').forEach(a => {
   if (a.getAttribute('href') === here) a.classList.add('active');
 });
 
-// Fade sections in on scroll
+// ---------- Reveal on scroll ----------
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
   });
-}, { threshold: 0.15 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
+document.querySelectorAll('.reveal, .line, .fade, .hero-img').forEach(el => io.observe(el));
 
-// Footer year
-const y = document.getElementById('year');
-if (y) y.textContent = new Date().getFullYear();
+// ---------- Custom cursor ----------
+const cursor = document.querySelector('.cursor');
+let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+if (cursor && matchMedia('(hover: hover)').matches) {
+  const loop = () => {
+    cx += (mx - cx) * 0.2; cy += (my - cy) * 0.2;
+    cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px';
+    requestAnimationFrame(loop);
+  };
+  loop();
+  document.querySelectorAll('a, button, .index-row').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+}
 
-// Contact form placeholder (no backend yet)
+// ---------- Work index: image follows cursor ----------
+const floatBox = document.querySelector('.float-img');
+if (floatBox) {
+  const imgs = [...floatBox.querySelectorAll('img')];
+  let fx = mx, fy = my;
+  const follow = () => {
+    fx += (mx - fx) * 0.12; fy += (my - fy) * 0.12;
+    floatBox.style.left = fx + 'px'; floatBox.style.top = fy + 'px';
+    requestAnimationFrame(follow);
+  };
+  follow();
+  document.querySelectorAll('.index-row').forEach((row, i) => {
+    row.addEventListener('mouseenter', () => {
+      floatBox.classList.add('show');
+      imgs.forEach((im, j) => im.classList.toggle('on', j === i));
+    });
+    row.addEventListener('mouseleave', () => floatBox.classList.remove('show'));
+  });
+}
+
+// ---------- Footer year ----------
+document.querySelectorAll('.year-now').forEach(el => el.textContent = new Date().getFullYear());
+
+// ---------- Contact form (placeholder, no backend yet) ----------
 const form = document.querySelector('.form');
 if (form) {
   form.addEventListener('submit', e => {
     e.preventDefault();
-    form.querySelector('button').textContent = 'Thank you, sent';
+    form.querySelector('.circle-btn span').textContent = 'Thank you';
   });
 }
