@@ -76,8 +76,18 @@ em { font-style: italic; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; justify-content: space-between; align-items: center;
   padding: 1.4rem var(--pad);
-  color: var(--ivory); mix-blend-mode: difference;
+  color: var(--ink);
+  transition: transform .7s var(--ease), background-color .4s, border-color .4s, padding .4s var(--ease);
+  border-bottom: 1px solid transparent;
 }
+/* Smart header: solid when scrolled, hides on scroll down, returns on scroll up */
+.header.scrolled {
+  background: rgba(243,238,229,.88);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom-color: rgba(15,13,17,.08);
+  padding-top: 1rem; padding-bottom: 1rem;
+}
+.header.hidden { transform: translateY(-100%); }
 .brand { font-size: 1.35rem; font-style: italic; letter-spacing: .01em; }
 .nav { display: flex; gap: 2.4rem; }
 .nav a { position: relative; }
@@ -349,5 +359,8 @@ em { font-style: italic; }
 .tone img { filter: saturate(.85) contrast(1.03); }
 
 /* Keep the header clean ivory while the menu is open */
-body.menu-open .header { mix-blend-mode: normal; color: var(--ivory); }
+body.menu-open .header {
+  color: var(--ivory); background: transparent; border-bottom-color: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none; transform: none;
+}
 .overlay-link i { font-size: .95rem; }

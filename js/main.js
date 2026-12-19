@@ -19,6 +19,20 @@ if (menuBtn && overlay) {
   });
 }
 
+// ---------- Smart header ----------
+const header = document.querySelector('.header');
+let lastY = window.scrollY;
+const onScroll = () => {
+  const y = window.scrollY;
+  if (!header || document.body.classList.contains('menu-open')) { lastY = y; return; }
+  header.classList.toggle('scrolled', y > 40);
+  if (y > 200 && y > lastY + 4) header.classList.add('hidden');      // scrolling down
+  else if (y < lastY - 4 || y <= 200) header.classList.remove('hidden'); // scrolling up / near top
+  lastY = y;
+};
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
 // ---------- Active nav link ----------
 const here = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a, .overlay-link').forEach(a => {
