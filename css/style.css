@@ -324,4 +324,4 @@ em { font-style: italic; }
 }
 
 /* Placeholder photos: warm, muted grade so stock images feel like one set */
-.tone img { filter: saturate(.75) contrast(1.05) sepia(.12); }
+.tone img { filter: saturate(.85) contrast(1.03); }
