@@ -243,8 +243,13 @@ em { font-style: italic; }
 .gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6rem var(--pad); }
 .g-item { display: block; }
 .g-item .frame { overflow: hidden; background: var(--ivory-2); }
-.g-item img { transition: transform 1.4s var(--ease); }
+.g-item img { transition: transform 1.4s var(--ease), filter .9s var(--ease); }
 .g-item:hover img { transform: scale(1.05); }
+/* Work images stay black and white so they sit with the site's palette; colour returns on hover (desktop) or when scrolled to (touch) */
+.g-item img, .index-row .thumb img { filter: grayscale(1) contrast(1.05); }
+.index-row .thumb img { transition: filter .9s var(--ease); }
+@media (hover: hover) { .g-item:hover img { filter: none; } }
+@media (hover: none) { .g-item.in-view img, .index-row.in-view .thumb img { filter: none; } }
 .g-item .cap { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1rem; }
 .g-item h3 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
 .g-1 { grid-column: 1 / 8; } .g-1 .frame { aspect-ratio: 4/3; }

@@ -47,6 +47,14 @@ const io = new IntersectionObserver(entries => {
 }, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
 document.querySelectorAll('.reveal, .line, .fade, .hero-img').forEach(el => io.observe(el));
 
+// ---------- Work images: colour when scrolled to (touch devices) ----------
+if (matchMedia('(hover: none)').matches) {
+  const colourIo = new IntersectionObserver(entries => {
+    entries.forEach(e => e.target.classList.toggle('in-view', e.isIntersecting));
+  }, { rootMargin: '-35% 0px -35% 0px' });
+  document.querySelectorAll('.g-item, .index-row').forEach(el => colourIo.observe(el));
+}
+
 // ---------- Custom cursor ----------
 const cursor = document.querySelector('.cursor');
 let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
