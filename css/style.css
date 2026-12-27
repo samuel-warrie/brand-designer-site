@@ -374,3 +374,9 @@ body.menu-open .header {
 /* Home: the big title already says the name, so the small logo only appears once the title has scrolled away */
 .home .header .brand { opacity: 0; pointer-events: none; transition: opacity .5s var(--ease); }
 .home.past-title .header .brand { opacity: 1; pointer-events: auto; }
+
+/* Home hero image: leans back in 3D and straightens as you scroll */
+.hero-img.tilt {
+  transform: perspective(1100px) rotateX(calc((1 - var(--p, 0)) * 26deg)) scale(calc(.9 + var(--p, 0) * .1));
+  transform-origin: 50% 100%; transition: transform .12s linear; will-change: transform;
+}

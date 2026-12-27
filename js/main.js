@@ -41,6 +41,27 @@ if (heroTitle) {
   }).observe(heroTitle);
 }
 
+// ---------- Home hero image: 3D tilt that straightens on scroll ----------
+const tiltImg = document.querySelector('.home .hero-img');
+if (tiltImg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  tiltImg.classList.add('tilt');
+  let dist = 300, ticking = false;
+  const measure = () => {
+    const r = tiltImg.getBoundingClientRect();
+    // scroll distance until the image sits in the middle of the screen
+    dist = Math.max(260, r.top + window.scrollY + r.height / 2 - innerHeight / 2);
+  };
+  const apply = () => {
+    ticking = false;
+    tiltImg.style.setProperty('--p', Math.min(1, Math.max(0, window.scrollY / dist)).toFixed(3));
+  };
+  const onTilt = () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } };
+  measure(); apply();
+  addEventListener('scroll', onTilt, { passive: true });
+  addEventListener('resize', () => { measure(); apply(); });
+  addEventListener('load', () => { measure(); apply(); });
+}
+
 // ---------- Active nav link ----------
 const here = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a, .overlay-link').forEach(a => {
