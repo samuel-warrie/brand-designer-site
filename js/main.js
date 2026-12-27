@@ -47,12 +47,70 @@ const io = new IntersectionObserver(entries => {
 }, { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
 document.querySelectorAll('.reveal, .line, .fade, .hero-img').forEach(el => io.observe(el));
 
-// ---------- Work images: colour when scrolled to (touch devices) ----------
-if (matchMedia('(hover: none)').matches) {
-  const colourIo = new IntersectionObserver(entries => {
-    entries.forEach(e => e.target.classList.toggle('in-view', e.isIntersecting));
-  }, { rootMargin: '-35% 0px -35% 0px' });
-  document.querySelectorAll('.g-item, .index-row').forEach(el => colourIo.observe(el));
+// ---------- Work strip: side-by-side projects ----------
+const strip = document.querySelector('.strip');
+if (strip) {
+  const items = [...strip.querySelectorAll('.s-item')];
+  const countEl = document.querySelector('.strip-count b');
+  const bar = document.querySelector('.strip-progress span');
+  const prev = document.querySelector('.strip-prev');
+  const next = document.querySelector('.strip-next');
+  const pad = () => parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+  const maxScroll = () => strip.scrollWidth - strip.clientWidth;
+  const current = () => {
+    if (strip.scrollLeft >= maxScroll() - 2) return items.length - 1;
+    let best = 0, dist = Infinity;
+    items.forEach((el, i) => {
+      const d = Math.abs(el.offsetLeft - pad() - strip.scrollLeft);
+      if (d < dist) { dist = d; best = i; }
+    });
+    return best;
+  };
+  const update = () => {
+    const i = current(), max = maxScroll();
+    if (countEl) countEl.textContent = String(i + 1).padStart(2, '0');
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.max(.08, strip.scrollLeft / max) : 1) + ')';
+    if (prev) prev.disabled = strip.scrollLeft <= 2;
+    if (next) next.disabled = strip.scrollLeft >= max - 2;
+  };
+  const go = dir => {
+    const i = Math.min(items.length - 1, Math.max(0, current() + dir));
+    strip.scrollTo({ left: items[i].offsetLeft - pad(), behavior: 'smooth' });
+  };
+  if (prev) prev.addEventListener('click', () => go(-1));
+  if (next) next.addEventListener('click', () => go(1));
+  strip.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  // Drag with the mouse (touch screens swipe natively)
+  let down = false, moved = false, startX = 0, startLeft = 0;
+  strip.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; moved = false; startX = e.clientX; startLeft = strip.scrollLeft;
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 6) { moved = true; strip.classList.add('dragging'); }
+    if (moved) strip.scrollLeft = startLeft - dx;
+  });
+  const release = () => {
+    if (!down) return;
+    down = false;
+    if (moved) { strip.classList.remove('dragging'); go(0); }
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  strip.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+
+  // Touch screens: the project in the middle of the screen shows in colour
+  if (matchMedia('(hover: none)').matches) {
+    const colourIo = new IntersectionObserver(entries => {
+      entries.forEach(e => e.target.classList.toggle('in-view', e.isIntersecting));
+    }, { root: strip, rootMargin: '0px -35% 0px -35%' });
+    items.forEach(el => colourIo.observe(el));
+  }
 }
 
 // ---------- Custom cursor ----------
@@ -72,26 +130,6 @@ if (cursor && matchMedia('(hover: hover)').matches) {
   });
 }
 
-// ---------- Work index: image follows cursor ----------
-const floatBox = document.querySelector('.float-img');
-if (floatBox) {
-  const imgs = [...floatBox.querySelectorAll('img')];
-  let fx = mx, fy = my;
-  const follow = () => {
-    fx += (mx - fx) * 0.12; fy += (my - fy) * 0.12;
-    floatBox.style.left = fx + 'px'; floatBox.style.top = fy + 'px';
-    requestAnimationFrame(follow);
-  };
-  follow();
-  document.querySelectorAll('.index-row').forEach((row, i) => {
-    row.addEventListener('mouseenter', () => {
-      floatBox.classList.add('show');
-      imgs.forEach((im, j) => im.classList.toggle('on', j === i));
-    });
-    row.addEventListener('mouseleave', () => floatBox.classList.remove('show'));
-  });
-}
-
 // ---------- Footer year ----------
 document.querySelectorAll('.year-now').forEach(el => el.textContent = new Date().getFullYear());
 
@@ -100,6 +138,6 @@ const form = document.querySelector('.form');
 if (form) {
   form.addEventListener('submit', e => {
     e.preventDefault();
-    form.querySelector('.circle-btn span').textContent = 'Thank you';
+    form.querySelector('.btn-link span').textContent = 'Thank you';
   });
 }
