@@ -33,6 +33,14 @@ const onScroll = () => {
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+// ---------- Home: show the small logo only after the big title ----------
+const heroTitle = document.querySelector('.home .hero-title');
+if (heroTitle) {
+  new IntersectionObserver(([e]) => {
+    document.body.classList.toggle('past-title', !e.isIntersecting);
+  }).observe(heroTitle);
+}
+
 // ---------- Active nav link ----------
 const here = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a, .overlay-link').forEach(a => {
