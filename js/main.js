@@ -142,23 +142,6 @@ if (strip) {
   }
 }
 
-// ---------- Custom cursor ----------
-const cursor = document.querySelector('.cursor');
-let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
-addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-if (cursor && matchMedia('(hover: hover)').matches) {
-  const loop = () => {
-    cx += (mx - cx) * 0.2; cy += (my - cy) * 0.2;
-    cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px';
-    requestAnimationFrame(loop);
-  };
-  loop();
-  document.querySelectorAll('a, button, .index-row').forEach(el => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
-  });
-}
-
 // ---------- Footer year ----------
 document.querySelectorAll('.year-now').forEach(el => el.textContent = new Date().getFullYear());
 

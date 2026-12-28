@@ -295,18 +295,6 @@ em { font-style: italic; }
 .footer-cols a:hover { color: var(--gold); }
 
 /* =========================================================
-   Custom cursor (desktop only)
-   ========================================================= */
-.cursor {
-  position: fixed; top: 0; left: 0; z-index: 99; pointer-events: none;
-  width: 10px; height: 10px; border-radius: 50%; background: var(--ivory);
-  mix-blend-mode: difference; transform: translate(-50%, -50%);
-  transition: width .4s var(--ease), height .4s var(--ease);
-}
-.cursor.big { width: 64px; height: 64px; }
-@media (hover: none) { .cursor { display: none; } }
-
-/* =========================================================
    Mobile
    ========================================================= */
 /* Tablet */
